@@ -38,7 +38,7 @@ def due(st):
     if not st["videos"]:
         return True, "first video"
     last = datetime.fromisoformat(st["videos"][-1]["at"])
-    return (now() - last) >= timedelta(hours=44), f"last upload {last:%Y-%m-%d %H:%M}"
+    return (now() - last) >= timedelta(hours=36), f"last upload {last:%Y-%m-%d %H:%M}"
 
 
 def health(st):
