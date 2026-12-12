@@ -1,0 +1,9 @@
+*.wav
+*.mp4
+*.m4a
+*.jpg
+*.png
+!brand/*.png
+__pycache__/
+.env
+work/

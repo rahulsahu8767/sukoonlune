@@ -1,0 +1,47 @@
+name: sukoonlune
+on:
+  schedule:
+    - cron: "30 1 * * *"      # 7 AM India; makes a video only when one is due (every 2nd day)
+  workflow_dispatch:
+    inputs:
+      force: {description: "Make a video now even if not due (1 = yes)", default: "0"}
+      dry: {description: "Dry run: build but do not upload (1 = yes)", default: "0"}
+      mood: {description: "Force a mood (sleep/peace/cafe/study), blank = auto", default: ""}
+permissions:
+  contents: write
+concurrency: {group: sukoonlune, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      FORCE: ${{ github.event.inputs.force }}
+      DRY: ${{ github.event.inputs.dry }}
+      MOOD: ${{ github.event.inputs.mood }}
+      SUKOON_CLIENT_ID: ${{ secrets.SUKOON_CLIENT_ID }}
+      SUKOON_CLIENT_SECRET: ${{ secrets.SUKOON_CLIENT_SECRET }}
+      SUKOON_REFRESH_TOKEN: ${{ secrets.SUKOON_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: due
+        run: python3 -m calm.main --check
+      - if: steps.due.outputs.due == '1'
+        uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - if: steps.due.outputs.due == '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-noto-core libfribidi0 libraqm0 > /dev/null
+          pip install -q -r requirements.txt
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL &
+          wait
+          A=$(df --output=avail -k / | tail -1); B=$(df --output=avail -k /mnt 2>/dev/null | tail -1 || echo 0)
+          if [ "${B:-0}" -gt "$A" ]; then W=/mnt/work; else W=$HOME/work; fi
+          sudo mkdir -p $W && sudo chown $USER $W && echo "WORK=$W" >> $GITHUB_ENV && df -h / /mnt
+          python -c "from PIL import features; print('raqm', features.check('raqm'))"
+      - if: steps.due.outputs.due == '1'
+        run: python -m calm.main
+      - if: always() && steps.due.outputs.due == '1'
+        run: |
+          git config user.name "sukoonlune-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data && git commit -qm "ledger $(date -u +%F)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
