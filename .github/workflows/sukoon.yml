@@ -1,7 +1,7 @@
 name: sukoonlune
 on:
   schedule:
-    - cron: "30 1 * * *"      # 7 AM India; makes a video only when one is due (every 2nd day)
+    - cron: "15 9 * * *"      # 2:45 PM India; makes a video only when one is due (every 2nd day), publishes 8 PM
   workflow_dispatch:
     inputs:
       force: {description: "Make a video now even if not due (1 = yes)", default: "0"}
