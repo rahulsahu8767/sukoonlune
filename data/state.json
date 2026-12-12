@@ -1,0 +1,17 @@
+{
+ "videos": [
+  {
+   "mood": "unknown",
+   "hours": 0,
+   "marathon": false,
+   "title": "",
+   "seeds": [],
+   "at": "2026-12-12T14:15:00+00:00",
+   "note": "first video, uploaded 12 Dec; ledger lost by a cleanup bug, id unknown"
+  }
+ ],
+ "seeds": [],
+ "fails": 0,
+ "paused": null,
+ "tune": {}
+}

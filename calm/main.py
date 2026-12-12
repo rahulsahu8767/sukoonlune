@@ -180,7 +180,7 @@ def main():
     finally:
         if not TEST:
             save(st)
-        shutil.rmtree(work, ignore_errors=True) if not TEST else None
+        shutil.rmtree(work, ignore_errors=True) if not TEST and "sukoon-work" in work else None
 
 
 if __name__ == "__main__":
