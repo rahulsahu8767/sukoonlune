@@ -38,7 +38,7 @@ def due(st):
     if not st["videos"]:
         return True, "first video"
     last = datetime.fromisoformat(st["videos"][-1]["at"])
-    return (now() - last) >= timedelta(hours=36), f"last upload {last:%Y-%m-%d %H:%M}"
+    return (now() - last) >= timedelta(hours=44), f"last upload {last:%Y-%m-%d %H:%M}"
 
 
 def health(st):
@@ -164,7 +164,9 @@ def main():
             print(desc)
             return
         slot = now().replace(hour=14, minute=30, second=0, microsecond=0)   # 8 PM India time
-        pub = slot.strftime("%Y-%m-%dT%H:%M:%SZ") if slot - now() > timedelta(minutes=20) else None
+        if slot - now() < timedelta(minutes=20):   # missed today's 8 PM slot: publish tomorrow 8 PM, never at 3 AM
+            slot += timedelta(days=1)
+        pub = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
         from . import yt
         vid, privacy = yt.upload(out, rec["title"], desc, tags, thumb, pub, playlist, st)
         rec.update(id=vid, privacy=privacy, publish_at=pub, at=now().isoformat())

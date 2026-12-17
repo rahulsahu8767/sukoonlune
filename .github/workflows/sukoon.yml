@@ -1,7 +1,7 @@
 name: sukoonlune
 on:
   schedule:
-    - cron: "30 1 * * *"      # ~7 AM India; makes a video only when one is due (every 2nd day), publishes 8 PM
+    - cron: "17 */4 * * *"    # check every 4 h (GitHub delays timers by hours); a video is made only when due (44 h), published 8 PM IST
   push:                     # code updates also start a check (it still only makes a video when one is due)
     branches: [main]
     paths: [".github/workflows/**", "calm/**"]
